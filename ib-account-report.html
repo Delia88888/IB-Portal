@@ -1,0 +1,546 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>IB Portal - Account Report</title>
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; background: #f5f5f5; color: #333; }
+
+  /* Nav */
+  .nav { display: flex; align-items: center; background: #fff; padding: 0 24px; height: 56px; border-bottom: 1px solid #eee; position: sticky; top: 0; z-index: 10; }
+  .nav-logo { font-size: 22px; font-weight: 700; margin-right: 32px; letter-spacing: -0.5px; }
+  .nav-logo span { color: #e74c3c; }
+  .nav-links { display: flex; gap: 24px; flex: 1; }
+  .nav-links a { text-decoration: none; color: #555; font-size: 14px; font-weight: 500; padding: 16px 0; border-bottom: 2px solid transparent; }
+  .nav-links a.active { color: #333; border-bottom-color: #e74c3c; }
+  .nav-right { display: flex; align-items: center; gap: 16px; font-size: 14px; color: #555; }
+  .nav-right .account-badge { background: #f0f0f0; padding: 4px 12px; border-radius: 16px; font-size: 13px; }
+  .nav-icons { display: flex; align-items: center; gap: 14px; margin-left: 16px; }
+  .nav-icons span { font-size: 18px; color: #666; cursor: pointer; }
+
+  /* Page */
+  .page { max-width: 1280px; margin: 0 auto; padding: 24px; }
+  .page-title { font-size: 24px; font-weight: 700; margin-bottom: 20px; }
+
+  /* Report Tabs */
+  .report-tabs { display: flex; gap: 0; margin-bottom: 24px; border-bottom: 2px solid #eee; }
+  .report-tab { padding: 10px 20px; font-size: 15px; font-weight: 600; color: #999; cursor: pointer; border-bottom: 2px solid transparent; margin-bottom: -2px; transition: color .15s, border-color .15s; background: none; border-top: none; border-left: none; border-right: none; }
+  .report-tab:hover { color: #666; }
+  .report-tab.active { color: #333; border-bottom-color: #333; }
+
+  .tab-content { display: none; }
+  .tab-content.active { display: block; }
+
+  /* Filter bar */
+  .filter-bar { display: flex; align-items: center; gap: 12px; margin-bottom: 16px; flex-wrap: wrap; }
+  .filter-select { padding: 8px 14px; border: 1px solid #ddd; border-radius: 8px; font-size: 13px; background: #fff; color: #333; cursor: pointer; appearance: auto; min-width: 140px; }
+  .filter-select option { color: #333; }
+  .filter-select.placeholder { color: #999; }
+  .date-range { display: flex; align-items: center; gap: 8px; }
+  .date-input { padding: 8px 12px; border: 1px solid #ddd; border-radius: 8px; font-size: 13px; background: #fff; color: #333; }
+  .date-sep { color: #999; font-size: 14px; }
+  .btn-update { background: #e74c3c; color: #fff; padding: 8px 24px; border-radius: 8px; border: none; font-size: 14px; font-weight: 600; cursor: pointer; transition: background .15s; }
+  .btn-update:hover { background: #d44332; }
+
+  .card { background: #fff; border-radius: 12px; padding: 24px; box-shadow: 0 1px 4px rgba(0,0,0,.06); overflow-x: auto; }
+
+  /* Info banner */
+  .info-banner { background: #fef9f0; border: 1px solid #fde8c8; border-radius: 8px; padding: 12px 16px; font-size: 13px; color: #8a6d3b; margin-bottom: 16px; line-height: 1.5; }
+
+  /* Search box */
+  .search-box { display: flex; align-items: center; gap: 8px; border: 1px solid #ddd; border-radius: 8px; padding: 8px 14px; background: #fff; min-width: 320px; }
+  .search-box input { border: none; outline: none; font-size: 13px; color: #333; flex: 1; background: transparent; }
+  .search-box input::placeholder { color: #bbb; }
+  .search-icon { color: #bbb; font-size: 14px; }
+
+  .download-icon { cursor: pointer; font-size: 16px; color: #888; margin-left: 8px; }
+
+  /* Data table */
+  .data-table { width: 100%; border-collapse: collapse; font-size: 13px; }
+  .data-table th { text-align: left; padding: 12px 14px; color: #888; font-weight: 600; border-bottom: 1px solid #eee; font-size: 13px; white-space: nowrap; }
+  .data-table th .sort-icon { font-size: 10px; margin-left: 2px; color: #ccc; }
+  .data-table td { padding: 12px 14px; border-bottom: 1px solid #f5f5f5; }
+
+  /* Empty state */
+  .empty-state { display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 60px 20px; color: #ccc; position: sticky; left: 0; }
+  .empty-icon { font-size: 48px; margin-bottom: 12px; opacity: 0.5; }
+  .empty-text { font-size: 14px; color: #bbb; }
+
+  /* Info tooltip */
+  .info-trigger { position: relative; display: inline-block; font-size: 14px; color: #bbb; cursor: pointer; margin-left: 4px; vertical-align: middle; }
+  .info-trigger:hover { color: #999; }
+  .info-popup { display: none; position: absolute; top: calc(100% + 8px); left: 50%; transform: translateX(-50%); background: #333; color: #fff; font-size: 12px; font-weight: 400; padding: 10px 14px; border-radius: 6px; white-space: normal; width: 320px; line-height: 1.6; z-index: 20; box-shadow: 0 2px 8px rgba(0,0,0,.15); }
+  .info-popup::before { content: ''; position: absolute; bottom: 100%; left: 50%; transform: translateX(-50%); border: 5px solid transparent; border-bottom-color: #333; }
+  .info-popup.show { display: block; }
+
+  /* Balance detail link */
+  .balance-detail { color: #2775ca; cursor: pointer; font-weight: 600; text-decoration: none; }
+  .balance-detail:hover { text-decoration: underline; }
+
+  /* Modal */
+  .modal-overlay { display: none; position: fixed; top: 0; left: 0; right: 0; bottom: 0; background: rgba(0,0,0,.4); z-index: 100; align-items: center; justify-content: center; }
+  .modal-overlay.show { display: flex; }
+  .modal { background: #fff; border-radius: 12px; width: 480px; max-width: 90vw; box-shadow: 0 8px 30px rgba(0,0,0,.18); overflow: hidden; }
+  .modal-header { display: flex; align-items: center; justify-content: space-between; padding: 16px 24px; border-bottom: 1px solid #eee; }
+  .modal-header h3 { font-size: 16px; font-weight: 700; }
+  .modal-close { background: none; border: none; font-size: 20px; color: #999; cursor: pointer; padding: 0 4px; }
+  .modal-close:hover { color: #333; }
+  .modal-body { padding: 16px 24px 24px; }
+  .balance-table { width: 100%; border-collapse: collapse; font-size: 14px; }
+  .balance-table th { text-align: left; padding: 10px 12px; color: #888; font-weight: 600; border-bottom: 1px solid #eee; font-size: 13px; }
+  .balance-table td { padding: 10px 12px; border-bottom: 1px solid #f5f5f5; }
+  .balance-table tr:last-child td { border-bottom: none; }
+  .currency-icon { display: inline-block; width: 24px; height: 24px; border-radius: 50%; text-align: center; line-height: 24px; font-size: 11px; font-weight: 700; color: #fff; margin-right: 8px; vertical-align: middle; }
+
+  /* Risk warning */
+  .risk-warning { position: fixed; bottom: 0; left: 0; right: 0; padding: 12px 24px; font-size: 11px; color: #aaa; line-height: 1.6; border-top: 1px solid #eee; background: #fff; z-index: 50; }
+  .page { padding-bottom: 80px; }
+
+  .filter-row { display: flex; align-items: center; gap: 12px; margin-bottom: 16px; flex-wrap: wrap; }
+
+  @media (max-width: 900px) {
+    .search-box { min-width: 200px; }
+    .filter-bar { gap: 8px; }
+  }
+</style>
+</head>
+<body>
+
+<!-- Navigation -->
+<nav class="nav">
+  <div class="nav-logo"><span>V</span>antage</div>
+  <div class="nav-links">
+    <a href="ib-portal-dashboard.html">Dashboard</a>
+    <a href="ib-report.html">IB Report</a>
+    <a href="#">Multi-Level IB</a>
+    <a href="ib-account-report.html" class="active">Account Report</a>
+    <a href="ib-client-report.html">Client Report</a>
+    <a href="#">Funds</a>
+    <a href="#">IB Profile</a>
+    <a href="#">Referral Links</a>
+    <a href="#">Campaign Links</a>
+    <a href="#">Promotions</a>
+  </div>
+  <div class="nav-right">
+    <span>Rebate Account</span>
+    <span class="account-badge">&#127482;&#127480; 9730895</span>
+    <div class="nav-icons">
+      <span>&#9993;</span>
+      <span>&#128276;</span>
+      <span>&#127760;</span>
+    </div>
+  </div>
+</nav>
+
+<div class="page">
+  <h1 class="page-title">Account Report</h1>
+
+  <!-- Report Tabs -->
+  <div class="report-tabs">
+    <button class="report-tab active" onclick="switchTab('accounts')">Trading Accounts</button>
+    <button class="report-tab" onclick="switchTab('funding')">Funding Accounts</button>
+    <button class="report-tab" onclick="switchTab('unfunded')">Unfunded Accounts</button>
+    <button class="report-tab" onclick="switchTab('opened')">Opened Accounts</button>
+    <button class="report-tab" onclick="switchTab('pending')">Pending Accounts <span class="info-trigger" onclick="event.stopPropagation(); this.querySelector('.info-popup').classList.toggle('show')" title="Info">&#9432;<span class="info-popup">Pending accounts are accounts that have been submitted but are still awaiting approval or verification.</span></span></button>
+  </div>
+
+  <!-- ==================== Accounts Tab ==================== -->
+  <div class="tab-content active" id="tab-accounts">
+    <div class="filter-bar">
+      <div class="search-box">
+        <span class="search-icon">&#128269;</span>
+        <input type="text" placeholder="Please enter Account, Name, Email, User I...">
+      </div>
+      <div class="date-range">
+        <input type="text" class="date-input" placeholder="Start Date" style="width: 110px;">
+        <span class="date-sep">&mdash;</span>
+        <input type="text" class="date-input" placeholder="End Date" style="width: 110px;">
+      </div>
+      <span style="font-size: 16px; color: #bbb; cursor: pointer;">&#128197;</span>
+      <span class="info-trigger" onclick="this.querySelector('.info-popup').classList.toggle('show')">&#9432;<span class="info-popup">Select a date range to filter account data by creation date.</span></span>
+    </div>
+
+    <div class="filter-row">
+      <select class="filter-select placeholder">
+        <option value="" disabled selected>Sub IB Account</option>
+        <option>All</option>
+      </select>
+      <select class="filter-select placeholder">
+        <option value="" disabled selected>Account Type</option>
+        <option>All</option>
+        <option>Standard STP</option>
+        <option>Raw ECN</option>
+        <option>Pro ECN</option>
+      </select>
+      <select class="filter-select placeholder">
+        <option value="" disabled selected>Platform</option>
+        <option>All</option>
+        <option>MT4</option>
+        <option>MT5</option>
+      </select>
+      <select class="filter-select placeholder">
+        <option value="" disabled selected>Base Currency</option>
+        <option>All</option>
+        <option>USD</option>
+        <option>EUR</option>
+        <option>GBP</option>
+        <option>AUD</option>
+      </select>
+      <select class="filter-select placeholder">
+        <option value="" disabled selected>Account Journey</option>
+        <option>All</option>
+      </select>
+      <button class="btn-update">Update</button>
+      <span class="download-icon" title="Download">&#11015;</span>
+    </div>
+
+    <div class="info-banner">
+      The current data may be delayed. Data synchronization occurs daily at 08:00 server time. If you notice discrepancies, we recommend checking the updated results after 08:00 the next day.
+    </div>
+
+    <div class="card" style="padding: 0;">
+      <table class="data-table">
+        <thead>
+          <tr>
+            <th>Date <span class="sort-icon">&#8645;</span></th>
+            <th>User ID</th>
+            <th>Account Number</th>
+            <th>Name</th>
+            <th>Account owner</th>
+            <th>Email</th>
+            <th>Campaign source</th>
+            <th>ID</th>
+            <th>POA</th>
+            <th>Account Journey</th>
+            <th>Last Trade Date</th>
+            <th>Last Traded Instrument</th>
+            <th>Last Traded Lots</th>
+            <th>Last Deposit Date</th>
+            <th>Last Deposit Amount</th>
+            <th>Account Type</th>
+            <th>Platform</th>
+            <th>Base Currency</th>
+            <th>Balance</th>
+            <th>Account Equity</th>
+            <th>Credit</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td colspan="6"></td>
+            <td>
+              <div class="empty-state">
+                <div class="empty-icon">&#128203;</div>
+                <div class="empty-text">No Data</div>
+              </div>
+            </td>
+            <td colspan="14"></td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <!-- ==================== Funding Accounts Tab ==================== -->
+  <div class="tab-content" id="tab-funding">
+    <div class="filter-bar">
+      <div class="search-box">
+        <span class="search-icon">&#128269;</span>
+        <input type="text" placeholder="Please enter Name, Email, User ID">
+      </div>
+      <div class="date-range">
+        <input type="text" class="date-input" placeholder="Start Date" style="width: 110px;">
+        <span class="date-sep">&mdash;</span>
+        <input type="text" class="date-input" placeholder="End Date" style="width: 110px;">
+      </div>
+      <span style="font-size: 16px; color: #bbb; cursor: pointer;">&#128197;</span>
+      <button class="btn-update">Update</button>
+      <span class="download-icon" title="Download">&#11015;</span>
+    </div>
+
+    <div class="card" style="padding: 0;">
+      <table class="data-table">
+        <thead>
+          <tr>
+            <th>Date <span class="sort-icon">&#8645;</span></th>
+            <th>User ID</th>
+            <th>Account Owner</th>
+            <th>Email</th>
+            <th>Campaign Source</th>
+            <th>ID</th>
+            <th>POA</th>
+            <th>Account Journey</th>
+            <th>Last Deposit Date</th>
+            <th>Last Deposit Amount</th>
+            <th>Balance</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td>2026-12-06</td>
+            <td>100567</td>
+            <td>Jane Doe</td>
+            <td>jane.doe@email.com</td>
+            <td>Google Ads</td>
+            <td style="color: #27ae60;">&#10004;</td>
+            <td style="color: #27ae60;">&#10004;</td>
+            <td>Funded</td>
+            <td>2026-12-05</td>
+            <td>$500</td>
+            <td><span class="balance-detail" onclick="openBalanceModal()">Detail</span></td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <!-- ==================== Unfunded Accounts Tab ==================== -->
+  <div class="tab-content" id="tab-unfunded">
+    <div class="filter-bar">
+      <div class="search-box">
+        <span class="search-icon">&#128269;</span>
+        <input type="text" placeholder="Please enter Account, Name, Email, User ID">
+      </div>
+    </div>
+
+    <div class="card" style="padding: 0;">
+      <table class="data-table">
+        <thead>
+          <tr>
+            <th>Date</th>
+            <th>User ID</th>
+            <th>Account Number</th>
+            <th>Name</th>
+            <th>Email</th>
+            <th>ID</th>
+            <th>POA</th>
+            <th>Balance</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td>2026-12-05</td>
+            <td>100234</td>
+            <td>9824684</td>
+            <td>John Smith</td>
+            <td>john.smith@email.com</td>
+            <td style="color: #27ae60;">&#10004;</td>
+            <td style="color: #27ae60;">&#10004;</td>
+            <td>$0.00</td>
+          </tr>
+          <tr>
+            <td>2026-12-06</td>
+            <td>100567</td>
+            <td>Funding Account</td>
+            <td>Jane Doe</td>
+            <td>jane.doe@email.com</td>
+            <td style="color: #27ae60;">&#10004;</td>
+            <td style="color: #e74c3c;">&#10008;</td>
+            <td><span class="balance-detail" onclick="openBalanceModal()">Detail</span></td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <!-- ==================== Opened Accounts Tab ==================== -->
+  <div class="tab-content" id="tab-opened">
+    <div class="filter-bar">
+      <div class="search-box">
+        <span class="search-icon">&#128269;</span>
+        <input type="text" placeholder="Please enter Account, Name, Email, User I...">
+      </div>
+      <select class="filter-select">
+        <option>Month To Date</option>
+        <option>Last Month</option>
+        <option>Year To Date</option>
+        <option>Custom</option>
+      </select>
+      <div class="date-range">
+        <input type="date" class="date-input" value="2026-12-01">
+        <span class="date-sep">&mdash;</span>
+        <input type="date" class="date-input" value="2026-12-07">
+      </div>
+      <button class="btn-update">Update</button>
+      <span class="download-icon" title="Download">&#11015;</span>
+    </div>
+
+    <div class="card" style="padding: 0;">
+      <table class="data-table">
+        <thead>
+          <tr>
+            <th>Date</th>
+            <th>User ID</th>
+            <th>Account Number</th>
+            <th>Name</th>
+            <th>Email</th>
+            <th>Campaign source</th>
+            <th>ID</th>
+            <th>POA</th>
+            <th>Account Type</th>
+            <th>Platform</th>
+            <th>Base Currency</th>
+            <th>Balance</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td>2026-12-05</td>
+            <td>100234</td>
+            <td>9824684</td>
+            <td>John Smith</td>
+            <td>john.smith@email.com</td>
+            <td>Google Ads</td>
+            <td style="color: #27ae60;">&#10004;</td>
+            <td style="color: #27ae60;">&#10004;</td>
+            <td>Standard STP</td>
+            <td>MT5</td>
+            <td>USD</td>
+            <td>$1,500</td>
+          </tr>
+          <tr>
+            <td>2026-12-06</td>
+            <td>100567</td>
+            <td>Funding Account</td>
+            <td>Jane Doe</td>
+            <td>jane.doe@email.com</td>
+            <td>Referral</td>
+            <td style="color: #27ae60;">&#10004;</td>
+            <td style="color: #e74c3c;">&#10008;</td>
+            <td>—</td>
+            <td>—</td>
+            <td>Multi</td>
+            <td><span class="balance-detail" onclick="openBalanceModal()">Detail</span></td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <!-- ==================== Pending Accounts Tab ==================== -->
+  <div class="tab-content" id="tab-pending">
+    <div class="filter-bar">
+      <div class="search-box">
+        <span class="search-icon">&#128269;</span>
+        <input type="text" placeholder="Please enter Name, Email, User ID">
+      </div>
+    </div>
+
+    <div class="card" style="padding: 0;">
+      <table class="data-table">
+        <thead>
+          <tr>
+            <th>Date</th>
+            <th>User ID</th>
+            <th>Name</th>
+            <th>Email</th>
+            <th>ID</th>
+            <th>POA</th>
+            <th>Account Type</th>
+            <th>Platform</th>
+            <th>Base Currency</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td colspan="9">
+              <div class="empty-state">
+                <div class="empty-icon">&#128203;</div>
+                <div class="empty-text">No Data</div>
+              </div>
+            </td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <!-- Balance Detail Modal -->
+  <div class="modal-overlay" id="balanceModal">
+    <div class="modal">
+      <div class="modal-header">
+        <h3>Balance Detail</h3>
+        <button class="modal-close" onclick="closeBalanceModal()">&times;</button>
+      </div>
+      <div class="modal-body">
+        <table class="balance-table">
+          <thead>
+            <tr>
+              <th>Currency</th>
+              <th>Balance</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><span class="currency-icon" style="background:#26a17b;">&#8364;</span>USDT</td>
+              <td>1,250</td>
+            </tr>
+            <tr>
+              <td><span class="currency-icon" style="background:#2775ca;">&#36;</span>USDC</td>
+              <td>830.5</td>
+            </tr>
+            <tr>
+              <td><span class="currency-icon" style="background:#f7931a;">&#8383;</span>BTC</td>
+              <td>0.0352</td>
+            </tr>
+            <tr>
+              <td><span class="currency-icon" style="background:#627eea;">&#9830;</span>ETH</td>
+              <td>1.48</td>
+            </tr>
+            <tr>
+              <td><span class="currency-icon" style="background:#4caf50;">&#36;</span>USD</td>
+              <td>5,620.00</td>
+            </tr>
+            <tr>
+              <td><span class="currency-icon" style="background:#1a237e;">&#163;</span>GBP</td>
+              <td>2,100.00</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <!-- Risk Warning -->
+  <div class="risk-warning">
+    Risk warning: Trading Forex and CFDs involves significant risk and can result in the loss of your invested capital. Trading leveraged products may not be suitable for all investors. Before trading, please take into consideration your level of experience, investment objectives and seek independent financial advice if necessary. Please read our legal documents on our website and ensure that you fully understand the risks before you make any trading decisions.
+  </div>
+</div>
+
+<script>
+var tabs = ['accounts', 'funding', 'unfunded', 'opened', 'pending'];
+
+function switchTab(tab) {
+  document.querySelectorAll('.report-tab').forEach(function(t) { t.classList.remove('active'); });
+  document.querySelectorAll('.tab-content').forEach(function(c) { c.classList.remove('active'); });
+
+  var idx = tabs.indexOf(tab);
+  if (idx >= 0) {
+    document.querySelectorAll('.report-tab')[idx].classList.add('active');
+    document.getElementById('tab-' + tab).classList.add('active');
+  }
+}
+
+function openBalanceModal() {
+  document.getElementById('balanceModal').classList.add('show');
+}
+function closeBalanceModal() {
+  document.getElementById('balanceModal').classList.remove('show');
+}
+document.getElementById('balanceModal').addEventListener('click', function(e) {
+  if (e.target === this) closeBalanceModal();
+});
+
+document.addEventListener('click', function(e) {
+  if (!e.target.closest('.info-trigger')) {
+    document.querySelectorAll('.info-popup.show').forEach(function(p) {
+      p.classList.remove('show');
+    });
+  }
+});
+</script>
+
+</body>
+</html>

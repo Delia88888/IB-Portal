@@ -1,0 +1,400 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>IB Portal - IB Report</title>
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; background: #f5f5f5; color: #333; }
+
+  /* Nav */
+  .nav { display: flex; align-items: center; background: #fff; padding: 0 24px; height: 56px; border-bottom: 1px solid #eee; position: sticky; top: 0; z-index: 10; }
+  .nav-logo { font-size: 22px; font-weight: 700; margin-right: 32px; letter-spacing: -0.5px; }
+  .nav-logo span { color: #e74c3c; }
+  .nav-links { display: flex; gap: 24px; flex: 1; }
+  .nav-links a { text-decoration: none; color: #555; font-size: 14px; font-weight: 500; padding: 16px 0; border-bottom: 2px solid transparent; }
+  .nav-links a.active { color: #333; border-bottom-color: #e74c3c; }
+  .nav-right { display: flex; align-items: center; gap: 16px; font-size: 14px; color: #555; }
+  .nav-right .account-badge { background: #f0f0f0; padding: 4px 12px; border-radius: 16px; font-size: 13px; }
+  .nav-icons { display: flex; align-items: center; gap: 14px; margin-left: 16px; }
+  .nav-icons span { font-size: 18px; color: #666; cursor: pointer; }
+
+  /* Page */
+  .page { max-width: 1280px; margin: 0 auto; padding: 24px; }
+  .page-title { font-size: 24px; font-weight: 700; margin-bottom: 20px; }
+
+  /* Report Tabs */
+  .report-tabs { display: flex; gap: 0; margin-bottom: 24px; border-bottom: 2px solid #eee; }
+  .report-tab { padding: 10px 20px; font-size: 15px; font-weight: 600; color: #999; cursor: pointer; border-bottom: 2px solid transparent; margin-bottom: -2px; transition: color .15s, border-color .15s; background: none; border-top: none; border-left: none; border-right: none; }
+  .report-tab:hover { color: #666; }
+  .report-tab.active { color: #333; border-bottom-color: #333; }
+
+  .tab-content { display: none; }
+  .tab-content.active { display: block; }
+
+  /* Filter bar */
+  .filter-bar { display: flex; align-items: center; gap: 12px; margin-bottom: 24px; flex-wrap: wrap; }
+  .filter-select { padding: 8px 14px; border: 1px solid #ddd; border-radius: 8px; font-size: 13px; background: #fff; color: #333; cursor: pointer; appearance: auto; }
+  .date-range { display: flex; align-items: center; gap: 8px; }
+  .date-input { padding: 8px 12px; border: 1px solid #ddd; border-radius: 8px; font-size: 13px; background: #fff; color: #333; }
+  .date-sep { color: #999; font-size: 14px; }
+  .btn-update { background: #e74c3c; color: #fff; padding: 8px 24px; border-radius: 8px; border: none; font-size: 14px; font-weight: 600; cursor: pointer; transition: background .15s; }
+  .btn-update:hover { background: #d44332; }
+
+  .card { background: #fff; border-radius: 12px; padding: 24px; box-shadow: 0 1px 4px rgba(0,0,0,.06); }
+
+  /* ===== Funds Report ===== */
+  .funds-summary { margin-bottom: 24px; }
+  .funds-summary-title { font-size: 15px; font-weight: 600; color: #333; margin-bottom: 12px; }
+  .funds-amount { font-size: 36px; font-weight: 700; color: #333; margin-bottom: 20px; display: flex; align-items: center; gap: 10px; }
+  .funds-amount .flag { font-size: 28px; }
+  .funds-amount .currency { font-size: 16px; font-weight: 400; color: #888; }
+  .funds-detail-row { display: grid; grid-template-columns: 1fr 1fr; gap: 0; border: 1px solid #f0f0f0; border-radius: 10px; overflow: hidden; }
+  .funds-detail-cell { padding: 20px 24px; }
+  .funds-detail-cell:first-child { border-right: 1px solid #f0f0f0; }
+  .funds-detail-label { font-size: 13px; color: #888; margin-bottom: 6px; }
+  .funds-detail-value { font-size: 22px; font-weight: 700; color: #333; }
+  .funds-detail-value .unit { font-size: 14px; font-weight: 400; color: #888; margin-left: 4px; }
+
+  /* Search and table controls */
+  .table-controls { display: flex; align-items: center; justify-content: space-between; margin-bottom: 16px; flex-wrap: wrap; gap: 12px; }
+  .search-box { display: flex; align-items: center; gap: 8px; border: 1px solid #ddd; border-radius: 8px; padding: 8px 14px; background: #fff; min-width: 320px; }
+  .search-box input { border: none; outline: none; font-size: 13px; color: #333; flex: 1; background: transparent; }
+  .search-box input::placeholder { color: #bbb; }
+  .search-icon { color: #bbb; font-size: 14px; }
+  .table-right-controls { display: flex; align-items: center; gap: 12px; font-size: 13px; color: #888; }
+  .record-count { font-size: 13px; color: #888; }
+  .download-icon { cursor: pointer; font-size: 16px; color: #888; }
+
+  /* Data table */
+  .data-table { width: 100%; border-collapse: collapse; font-size: 13px; }
+  .data-table th { text-align: left; padding: 12px 14px; color: #888; font-weight: 600; border-bottom: 1px solid #eee; font-size: 13px; }
+  .data-table td { padding: 12px 14px; border-bottom: 1px solid #f5f5f5; }
+
+  /* Empty state */
+  .empty-state { display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 60px 20px; color: #ccc; }
+  .empty-icon { font-size: 48px; margin-bottom: 12px; opacity: 0.5; }
+  .empty-text { font-size: 14px; color: #bbb; }
+
+  /* ===== Rebate Report ===== */
+  .rebate-layout { display: grid; grid-template-columns: 1fr 1fr; gap: 24px; }
+  .rebate-left { }
+  .rebate-right { }
+
+  .total-rebate-label { font-size: 15px; font-weight: 600; color: #333; margin-bottom: 16px; }
+  .total-rebate-amount { font-size: 36px; font-weight: 700; color: #333; display: flex; align-items: center; gap: 10px; margin-bottom: 24px; }
+  .total-rebate-amount .flag { font-size: 28px; }
+  .total-rebate-amount .currency { font-size: 16px; font-weight: 400; color: #888; }
+
+  /* Instrument grid */
+  .instrument-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 0; }
+  .instrument-cell { padding: 20px; border-bottom: 1px solid #f0f0f0; }
+  .instrument-cell:nth-child(odd) { border-right: 1px solid #f0f0f0; }
+  .instrument-name { font-size: 13px; color: #888; margin-bottom: 6px; }
+  .instrument-amount { font-size: 20px; font-weight: 700; color: #333; margin-bottom: 8px; }
+  .instrument-amount .unit { font-size: 13px; font-weight: 400; color: #888; margin-left: 3px; }
+  .instrument-detail { display: flex; justify-content: space-between; font-size: 12px; color: #aaa; }
+  .instrument-cell.full-width { grid-column: 1; }
+
+  /* Risk warning */
+  .risk-warning { position: fixed; bottom: 0; left: 0; right: 0; padding: 12px 24px; font-size: 11px; color: #aaa; line-height: 1.6; border-top: 1px solid #eee; background: #fff; z-index: 50; }
+  .page { padding-bottom: 80px; }
+
+  /* Info tooltip */
+  .info-trigger { position: relative; display: inline-block; font-size: 14px; color: #bbb; cursor: pointer; margin-left: 4px; vertical-align: middle; }
+  .info-trigger:hover { color: #999; }
+  .info-popup { display: none; position: absolute; top: calc(100% + 8px); left: 50%; transform: translateX(-50%); background: #333; color: #fff; font-size: 12px; font-weight: 400; padding: 10px 14px; border-radius: 6px; white-space: normal; width: 320px; line-height: 1.6; z-index: 20; box-shadow: 0 2px 8px rgba(0,0,0,.15); }
+  .info-popup::before { content: ''; position: absolute; bottom: 100%; left: 50%; transform: translateX(-50%); border: 5px solid transparent; border-bottom-color: #333; }
+  .info-popup.show { display: block; }
+
+  @media (max-width: 900px) {
+    .rebate-layout { grid-template-columns: 1fr; }
+    .funds-detail-row { grid-template-columns: 1fr; }
+    .instrument-grid { grid-template-columns: 1fr; }
+    .instrument-cell:nth-child(odd) { border-right: none; }
+    .search-box { min-width: 200px; }
+  }
+</style>
+</head>
+<body>
+
+<!-- Navigation -->
+<nav class="nav">
+  <div class="nav-logo"><span>V</span>antage</div>
+  <div class="nav-links">
+    <a href="ib-portal-dashboard.html">Dashboard</a>
+    <a href="ib-report.html" class="active">IB Report</a>
+    <a href="#">Multi-Level IB</a>
+    <a href="ib-account-report.html">Account Report</a>
+    <a href="ib-client-report.html">Client Report</a>
+    <a href="#">Funds</a>
+    <a href="#">IB Profile</a>
+    <a href="#">Referral Links</a>
+    <a href="#">Campaign Links</a>
+    <a href="#">Promotions</a>
+  </div>
+  <div class="nav-right">
+    <span>Rebate Account</span>
+    <span class="account-badge">&#127482;&#127480; 9730895</span>
+    <div class="nav-icons">
+      <span>&#9993;</span>
+      <span>&#128276;</span>
+      <span>&#127760;</span>
+    </div>
+  </div>
+</nav>
+
+<div class="page">
+  <h1 class="page-title">IB Report</h1>
+
+  <!-- Report Tabs -->
+  <div class="report-tabs">
+    <button class="report-tab active" onclick="switchTab('rebate')">Rebate Report</button>
+    <button class="report-tab" onclick="switchTab('funds')">Funds Report <span class="info-trigger" onclick="event.stopPropagation(); this.querySelector('.info-popup').classList.toggle('show')" title="Info">&#9432;<span class="info-popup">The Funds Report only displays deposit and withdrawal data from Trading Accounts. Transactions related to Funding Accounts (e.g. crypto deposits/withdrawals via Wallet) are not included in this report.</span></span></button>
+  </div>
+
+  <!-- ==================== Rebate Report Tab ==================== -->
+  <div class="tab-content active" id="tab-rebate">
+
+    <!-- Filters -->
+    <div class="filter-bar">
+      <select class="filter-select">
+        <option>Month To Date</option>
+        <option>Last Month</option>
+        <option>Year To Date</option>
+        <option>Custom</option>
+      </select>
+      <div class="date-range">
+        <input type="date" class="date-input" value="2026-12-01">
+        <span class="date-sep">&mdash;</span>
+        <input type="date" class="date-input" value="2026-12-04">
+      </div>
+      <select class="filter-select">
+        <option>All Instruments</option>
+        <option>Forex</option>
+        <option>Commodities</option>
+        <option>Indices</option>
+        <option>Crypto</option>
+        <option>Share CFD</option>
+        <option>Bond</option>
+        <option>Synthetic Indices</option>
+        <option>XAU247</option>
+        <option>Perpetual</option>
+      </select>
+      <button class="btn-update">Update</button>
+    </div>
+
+    <!-- Rebate Content -->
+    <div class="rebate-layout">
+      <!-- Left: Total Rebate -->
+      <div class="card rebate-left">
+        <div class="total-rebate-label">Total Rebate</div>
+        <div class="total-rebate-amount">
+          <span class="flag">&#127482;&#127480;</span>
+          0.00
+          <span class="currency">USD</span>
+        </div>
+        <div class="empty-state" style="padding: 40px 20px;">
+          <div class="empty-icon">&#128203;</div>
+          <div class="empty-text">No Data</div>
+        </div>
+      </div>
+
+      <!-- Right: Instrument Breakdown -->
+      <div class="card rebate-right" style="padding: 0;">
+        <div class="instrument-grid">
+          <div class="instrument-cell">
+            <div class="instrument-name">Forex</div>
+            <div class="instrument-amount">0.00 <span class="unit">USD</span></div>
+            <div class="instrument-detail">
+              <span>0.00Standard Lots</span>
+              <span>0.00USD</span>
+            </div>
+          </div>
+          <div class="instrument-cell">
+            <div class="instrument-name">Commodities</div>
+            <div class="instrument-amount">0.00 <span class="unit">USD</span></div>
+            <div class="instrument-detail">
+              <span>0.00Standard Lots</span>
+              <span>0.00USD</span>
+            </div>
+          </div>
+          <div class="instrument-cell">
+            <div class="instrument-name">Indices</div>
+            <div class="instrument-amount">0.00 <span class="unit">USD</span></div>
+            <div class="instrument-detail">
+              <span>0.00Standard Lots</span>
+              <span>0.00USD</span>
+            </div>
+          </div>
+          <div class="instrument-cell">
+            <div class="instrument-name">Crypto</div>
+            <div class="instrument-amount">0.00 <span class="unit">USD</span></div>
+            <div class="instrument-detail">
+              <span>0.00Standard Lots</span>
+              <span>0.00USD</span>
+            </div>
+          </div>
+          <div class="instrument-cell">
+            <div class="instrument-name">Share CFD</div>
+            <div class="instrument-amount">0.00 <span class="unit">USD</span></div>
+            <div class="instrument-detail">
+              <span>0.00Standard Lots</span>
+              <span>0.00USD</span>
+            </div>
+          </div>
+          <div class="instrument-cell">
+            <div class="instrument-name">Bond</div>
+            <div class="instrument-amount">0.00 <span class="unit">USD</span></div>
+            <div class="instrument-detail">
+              <span>0.00Standard Lots</span>
+              <span>0.00USD</span>
+            </div>
+          </div>
+          <div class="instrument-cell">
+            <div class="instrument-name">Synthetic Indices</div>
+            <div class="instrument-amount">0.00 <span class="unit">USD</span></div>
+            <div class="instrument-detail">
+              <span>0.00Standard Lots</span>
+              <span>0.00USD</span>
+            </div>
+          </div>
+          <div class="instrument-cell">
+            <div class="instrument-name">XAU247</div>
+            <div class="instrument-amount">0.00 <span class="unit">USD</span></div>
+            <div class="instrument-detail">
+              <span>0.00Standard Lots</span>
+              <span>0.00USD</span>
+            </div>
+          </div>
+          <div class="instrument-cell full-width">
+            <div class="instrument-name">Perpetual</div>
+            <div class="instrument-amount">0.00 <span class="unit">USD</span></div>
+            <div class="instrument-detail">
+              <span>0.00Standard Lots</span>
+              <span>0.00USD</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== Funds Report Tab ==================== -->
+  <div class="tab-content" id="tab-funds">
+
+    <!-- Filters -->
+    <div class="card funds-summary">
+      <div class="filter-bar" style="margin-bottom: 20px;">
+        <div style="flex:1;">
+          <div class="funds-summary-title">Net Funding</div>
+          <div class="funds-amount">
+            <span class="flag">&#127482;&#127480;</span>
+            0.00
+            <span class="currency">USD</span>
+          </div>
+        </div>
+        <select class="filter-select">
+          <option>Month To Date</option>
+          <option>Last Month</option>
+          <option>Year To Date</option>
+          <option>Custom</option>
+        </select>
+        <div class="date-range">
+          <input type="date" class="date-input" value="2026-12-01">
+          <span class="date-sep">&mdash;</span>
+          <input type="date" class="date-input" value="2026-12-03">
+        </div>
+        <button class="btn-update">Update</button>
+      </div>
+
+      <!-- Deposits / Withdraw -->
+      <div class="funds-detail-row">
+        <div class="funds-detail-cell">
+          <div class="funds-detail-label">Deposits</div>
+          <div class="funds-detail-value">0.00 <span class="unit">USD</span></div>
+        </div>
+        <div class="funds-detail-cell">
+          <div class="funds-detail-label">Withdraw</div>
+          <div class="funds-detail-value">0.00 <span class="unit">USD</span></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Table Controls -->
+    <div class="table-controls">
+      <div class="search-box">
+        <span class="search-icon">&#128269;</span>
+        <input type="text" placeholder="Please enter Account, Name, User ID, Campaign source...">
+      </div>
+      <div class="table-right-controls">
+        <select class="filter-select">
+          <option>Processed Time</option>
+          <option>Amount</option>
+        </select>
+        <span class="record-count">Total 0 Records From 01/12/2026 To 03/12/2026</span>
+        <span class="download-icon" title="Download">&#11015;</span>
+      </div>
+    </div>
+
+    <!-- Data Table -->
+    <div class="card" style="padding: 0;">
+      <table class="data-table">
+        <thead>
+          <tr>
+            <th>Date</th>
+            <th>User ID</th>
+            <th>Name</th>
+            <th>Account</th>
+            <th>Campaign source</th>
+            <th>Deposits</th>
+            <th>Withdraw</th>
+            <th>Net Funding</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td colspan="8">
+              <div class="empty-state">
+                <div class="empty-icon">&#128203;</div>
+                <div class="empty-text">No Data</div>
+              </div>
+            </td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <!-- Risk Warning -->
+  <div class="risk-warning">
+    Risk warning: Trading Forex and CFDs involves significant risk and can result in the loss of your invested capital. Trading leveraged products may not be suitable for all investors. Before trading, please take into consideration your level of experience, investment objectives and seek independent financial advice if necessary. Please read our legal documents on our website and ensure that you fully understand the risks before you make any trading decisions.
+  </div>
+</div>
+
+<script>
+function switchTab(tab) {
+  document.querySelectorAll('.report-tab').forEach(t => t.classList.remove('active'));
+  document.querySelectorAll('.tab-content').forEach(c => c.classList.remove('active'));
+
+  if (tab === 'rebate') {
+    document.querySelectorAll('.report-tab')[0].classList.add('active');
+    document.getElementById('tab-rebate').classList.add('active');
+  } else {
+    document.querySelectorAll('.report-tab')[1].classList.add('active');
+    document.getElementById('tab-funds').classList.add('active');
+  }
+}
+
+document.addEventListener('click', function(e) {
+  if (!e.target.closest('.info-trigger')) {
+    document.querySelectorAll('.info-popup.show').forEach(function(p) {
+      p.classList.remove('show');
+    });
+  }
+});
+</script>
+
+</body>
+</html>

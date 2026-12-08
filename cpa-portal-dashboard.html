@@ -1,0 +1,339 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>CPA Portal - Dashboard</title>
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; background: #f5f5f5; color: #333; }
+
+  /* Nav */
+  .nav { display: flex; align-items: center; background: #fff; padding: 0 24px; height: 56px; border-bottom: 1px solid #eee; position: sticky; top: 0; z-index: 10; }
+  .nav-logo { font-size: 20px; font-weight: 700; margin-right: 32px; display: flex; align-items: center; gap: 6px; }
+  .nav-logo .v { color: #e74c3c; font-size: 24px; }
+  .nav-logo .sub { font-size: 10px; color: #888; display: block; font-weight: 400; }
+  .nav-links { display: flex; gap: 24px; flex: 1; }
+  .nav-links a { text-decoration: none; color: #555; font-size: 14px; font-weight: 500; padding: 16px 0; border-bottom: 2px solid transparent; }
+  .nav-links a.active { color: #e74c3c; border-bottom-color: #e74c3c; }
+  .nav-right { display: flex; align-items: center; gap: 16px; font-size: 14px; color: #555; }
+  .nav-right .account-badge { font-weight: 600; }
+
+  /* Page */
+  .page { max-width: 1280px; margin: 0 auto; padding: 24px; }
+
+  .card { background: #fff; border-radius: 12px; padding: 24px; box-shadow: 0 1px 4px rgba(0,0,0,.06); }
+
+  /* Top row */
+  .top-row { display: grid; grid-template-columns: 1.3fr 1fr; gap: 20px; margin-bottom: 20px; }
+  .top-right { display: flex; flex-direction: column; gap: 20px; }
+
+  /* Commission card */
+  .commission-row { display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 20px; padding-bottom: 20px; border-bottom: 1px solid #f0f0f0; }
+  .comm-block .comm-amount { font-size: 36px; font-weight: 700; }
+  .comm-block .comm-amount .currency { font-size: 16px; font-weight: 400; color: #888; margin-left: 4px; }
+  .comm-block .comm-label { font-size: 13px; color: #888; margin-top: 4px; }
+  .comm-right .comm-amount { font-size: 20px; font-weight: 600; }
+  .comm-right .comm-icon { color: #888; margin-right: 4px; }
+  .balance-row { display: flex; justify-content: space-between; align-items: center; }
+  .balance-text { font-size: 15px; color: #555; }
+  .balance-text strong { color: #333; font-size: 18px; font-weight: 700; }
+  .btn { padding: 10px 24px; border-radius: 8px; font-size: 14px; font-weight: 600; cursor: pointer; border: none; }
+  .btn-primary { background: #e74c3c; color: #fff; }
+
+  /* Promo banner */
+  .promo-banner { background: linear-gradient(135deg, #1a1a2e 0%, #16213e 100%); border-radius: 12px; padding: 24px; color: #fff; position: relative; overflow: hidden; min-height: 100px; display: flex; align-items: center; }
+  .promo-banner p { font-size: 15px; max-width: 60%; }
+  .promo-dots { display: flex; gap: 6px; margin-top: 12px; }
+  .promo-dots span { width: 24px; height: 4px; border-radius: 2px; background: rgba(255,255,255,.3); }
+  .promo-dots span.active { background: #fff; }
+
+  /* Postback / Guide */
+  .info-card h4 { font-size: 16px; font-weight: 700; margin-bottom: 8px; display: flex; justify-content: space-between; align-items: center; }
+  .info-card p { font-size: 13px; color: #888; margin-bottom: 12px; }
+  .tracker-logos { display: flex; gap: 20px; align-items: center; }
+  .tracker-logos span { font-size: 13px; font-weight: 700; color: #555; }
+  .guide-links { display: flex; flex-direction: column; gap: 8px; }
+  .guide-links a { font-size: 13px; color: #333; text-decoration: none; }
+
+  /* Marketing Links */
+  .marketing-card { margin-bottom: 20px; }
+  .marketing-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 16px; }
+  .marketing-header h3 { font-size: 18px; font-weight: 700; }
+  .marketing-header a { font-size: 13px; color: #888; text-decoration: none; }
+  .marketing-tabs { display: flex; gap: 0; margin-bottom: 16px; border-bottom: 1px solid #eee; }
+  .marketing-tabs a { padding: 8px 16px; font-size: 13px; color: #888; text-decoration: none; border-bottom: 2px solid transparent; margin-bottom: -1px; }
+  .marketing-tabs a.active { color: #e74c3c; border-bottom-color: #e74c3c; }
+  .url-box { display: flex; align-items: center; justify-content: space-between; background: #f8f8f8; border-radius: 8px; padding: 12px 16px; margin-bottom: 16px; font-size: 13px; color: #555; }
+  .copy-icon { cursor: pointer; color: #aaa; font-size: 16px; }
+  .ref-label { font-size: 14px; font-weight: 600; margin-bottom: 8px; }
+  .ref-box { display: flex; align-items: center; justify-content: space-between; background: #f8f8f8; border-radius: 8px; padding: 12px 16px; font-size: 13px; color: #555; }
+
+  /* Statistics */
+  .stats-card { margin-bottom: 20px; }
+  .stats-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px; }
+  .stats-header h3 { font-size: 20px; font-weight: 700; }
+  .stats-date { display: flex; align-items: center; gap: 8px; font-size: 13px; color: #555; }
+  .stats-date input[type="date"] { padding: 5px 8px; border: 1px solid #ddd; border-radius: 6px; font-size: 13px; }
+
+  .stats-grid { display: grid; grid-template-columns: repeat(5, 1fr); gap: 12px; margin-bottom: 20px; }
+  .stat-tile { padding: 16px; border-radius: 10px; border: 1px solid #eee; cursor: pointer; transition: all .15s; }
+  .stat-tile:hover { border-color: #ddd; background: #fafafa; }
+  .stat-tile.active { border-color: #333; background: #fff; }
+  .stat-tile .stat-label { font-size: 12px; color: #888; margin-bottom: 8px; }
+  .stat-tile .stat-value { font-size: 20px; font-weight: 700; }
+  .stat-tile .stat-change { font-size: 11px; color: #888; margin-left: 6px; font-weight: 400; }
+  .stat-tile-wide { grid-column: span 1; }
+
+  /* Chart */
+  .chart-area { background: #fff; border-radius: 10px; padding: 0; }
+  .chart-title { font-size: 14px; font-weight: 600; margin-bottom: 12px; }
+  .chart-box { border: 1px dashed #eee; border-radius: 8px; overflow: hidden; }
+
+  /* Funding Account Section */
+  .funding-section { margin-top: 24px; padding-top: 24px; border-top: 2px solid #eee; }
+  .funding-header { display: flex; align-items: center; gap: 10px; margin-bottom: 20px; }
+  .funding-header h4 { font-size: 16px; font-weight: 700; color: #333; }
+  .funding-badge { background: #e74c3c; color: #fff; font-size: 11px; padding: 3px 10px; border-radius: 12px; font-weight: 600; }
+  .funding-grid { display: grid; grid-template-columns: repeat(5, 1fr); gap: 12px; }
+  .funding-tile { padding: 16px; border-radius: 10px; border: 1px solid #eee; position: relative; }
+  .funding-tile .stat-label { font-size: 12px; color: #888; margin-bottom: 8px; display: flex; align-items: center; gap: 4px; }
+  .funding-tile .stat-value { font-size: 20px; font-weight: 700; }
+  .funding-tile .stat-change { font-size: 11px; color: #888; margin-left: 6px; font-weight: 400; }
+
+  /* Tooltip */
+  .tip { position: relative; display: inline-flex; align-items: center; }
+  .tip .tip-icon { display: inline-flex; align-items: center; justify-content: center; width: 14px; height: 14px; border-radius: 50%; background: #e0e0e0; color: #666; font-size: 10px; font-weight: 700; cursor: help; }
+  .tip .tip-text { visibility: hidden; opacity: 0; position: absolute; bottom: calc(100% + 8px); left: 50%; transform: translateX(-50%); background: #333; color: #fff; font-size: 12px; font-weight: 400; padding: 8px 12px; border-radius: 6px; white-space: nowrap; z-index: 20; transition: opacity .15s; pointer-events: none; }
+  .tip .tip-text::after { content: ''; position: absolute; top: 100%; left: 50%; transform: translateX(-50%); border: 5px solid transparent; border-top-color: #333; }
+  .tip:hover .tip-text { visibility: visible; opacity: 1; }
+
+  @media (max-width: 900px) {
+    .top-row { grid-template-columns: 1fr; }
+    .stats-grid, .funding-grid { grid-template-columns: repeat(2, 1fr); }
+  }
+</style>
+</head>
+<body>
+
+<!-- Navigation -->
+<nav class="nav">
+  <div class="nav-logo">
+    <span class="v">V</span>
+    <div>antage<span class="sub">PARTNERS</span></div>
+  </div>
+  <div class="nav-links">
+    <a href="#" class="active">Dashboard</a>
+    <a href="#">Marketing</a>
+    <a href="#">Client</a>
+    <a href="#">Commission</a>
+    <a href="#">Sub CPA</a>
+    <a href="#">Payments</a>
+    <a href="#">Support</a>
+  </div>
+  <div class="nav-right">
+    <span class="account-badge">CPA 13116002 &#9662;</span>
+  </div>
+</nav>
+
+<div class="page">
+
+  <!-- Top row -->
+  <div class="top-row">
+    <!-- Left: Commission + Marketing -->
+    <div>
+      <!-- Commission card -->
+      <div class="card" style="margin-bottom:20px;">
+        <div class="commission-row">
+          <div class="comm-block">
+            <div class="comm-amount">0.00 <span class="currency">USD</span></div>
+            <div class="comm-label">Unsettled Commission &nbsp;&#9432;</div>
+          </div>
+          <div class="comm-block comm-right">
+            <div class="comm-amount"><span class="comm-icon">&#12336;</span>0.00 USD</div>
+            <div class="comm-label">Commission Change &nbsp;&#9432;</div>
+          </div>
+        </div>
+        <div class="balance-row">
+          <div class="balance-text">Available Balance &nbsp;<strong>94.86 USD</strong></div>
+          <button class="btn btn-primary">Withdraw</button>
+        </div>
+      </div>
+
+      <!-- Marketing Links -->
+      <div class="card marketing-card">
+        <div class="marketing-header">
+          <h3>Marketing Links</h3>
+          <a href="#">More &gt;</a>
+        </div>
+        <div class="marketing-tabs">
+          <a href="#" class="active">Register</a>
+          <a href="#">Main Page</a>
+          <a href="#">Download MT5</a>
+          <a href="#">Download MT4</a>
+          <a href="#">EconomicCalendar</a>
+        </div>
+        <div class="url-box">
+          <span>https://www.vantagemarkets.com/open-live-account-crm?cpaAffid=MTMxMTYwMDI</span>
+          <span class="copy-icon" title="Copy">&#x2398;</span>
+        </div>
+        <div class="ref-label">Referral Code</div>
+        <div class="ref-box">
+          <span>-</span>
+          <span class="copy-icon" title="Copy">&#x2398;</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Right column -->
+    <div class="top-right">
+      <!-- Promo banner -->
+      <div class="promo-banner">
+        <div>
+          <p>Unlock leads with our compelling videos.</p>
+          <div class="promo-dots">
+            <span></span>
+            <span class="active"></span>
+            <span></span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Postback Tracker -->
+      <div class="card info-card">
+        <h4>Postback Tracker <span style="font-size:18px;color:#aaa;">&#9881;</span></h4>
+        <p>We support integrations with all major trackers.</p>
+        <div class="tracker-logos">
+          <span style="color:#7c3aed;">&#9679; VOLUUM</span>
+          <span style="color:#e74c3c;">Keitaro</span>
+          <span style="color:#333;">&#9646; Binom</span>
+          <span style="color:#e74c3c;">&#9679; REDTRACK</span>
+        </div>
+      </div>
+
+      <!-- Beginner's Guide -->
+      <div class="card info-card">
+        <h4>Beginner's Guide <a href="#" style="font-size:13px;color:#888;text-decoration:none;font-weight:400;">More &gt;</a></h4>
+        <div class="guide-links">
+          <a href="#">What is CPA Partner?</a>
+          <a href="#">Using Deep Links or Referral Codes</a>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Statistics -->
+  <div class="card stats-card">
+    <div class="stats-header">
+      <h3>Statistics</h3>
+      <div class="stats-date">
+        <span>&#128197;</span>
+        <input type="date" value="2026-11-01"> &ndash; <input type="date" value="2026-11-24">
+      </div>
+    </div>
+
+    <div class="stats-grid">
+      <div class="stat-tile active">
+        <div class="stat-label">Registered</div>
+        <div class="stat-value">0 <span class="stat-change">0.00% &#12336;</span></div>
+      </div>
+      <div class="stat-tile">
+        <div class="stat-label">Live</div>
+        <div class="stat-value">0 <span class="stat-change">0.00% &#12336;</span></div>
+      </div>
+      <div class="stat-tile">
+        <div class="stat-label">Conversion Rate</div>
+        <div class="stat-value">0.00 <span class="stat-change">0.00% &#12336;</span></div>
+      </div>
+      <div class="stat-tile">
+        <div class="stat-label">FTD</div>
+        <div class="stat-value">0 <span class="stat-change">0.00% &#12336;</span></div>
+      </div>
+      <div class="stat-tile">
+        <div class="stat-label">QFTD</div>
+        <div class="stat-value">0 <span class="stat-change">0.00% &#12336;</span></div>
+      </div>
+      <div class="stat-tile">
+        <div class="stat-label">CPA Commission (USD)</div>
+        <div class="stat-value">0.00 <span class="stat-change">0.00% &#12336;</span></div>
+      </div>
+    </div>
+
+    <!-- Chart -->
+    <div class="chart-area">
+      <div class="chart-title">Registered</div>
+      <div class="chart-box">
+        <svg width="100%" height="220" viewBox="0 0 700 220">
+          <text x="20" y="24" font-size="11" fill="#aaa">1.2</text>
+          <text x="20" y="64" font-size="11" fill="#aaa">0.9</text>
+          <text x="20" y="104" font-size="11" fill="#aaa">0.6</text>
+          <text x="20" y="144" font-size="11" fill="#aaa">0.3</text>
+          <text x="28" y="192" font-size="11" fill="#aaa">0</text>
+          <line x1="50" y1="20" x2="680" y2="20" stroke="#f0f0f0"/>
+          <line x1="50" y1="60" x2="680" y2="60" stroke="#f0f0f0"/>
+          <line x1="50" y1="100" x2="680" y2="100" stroke="#f0f0f0"/>
+          <line x1="50" y1="140" x2="680" y2="140" stroke="#f0f0f0"/>
+          <line x1="50" y1="188" x2="680" y2="188" stroke="#eee" stroke-width="1"/>
+          <line x1="50" y1="188" x2="680" y2="188" stroke="#333" stroke-width="2"/>
+          <text x="50" y="210" font-size="10" fill="#aaa">2026-11-01</text>
+          <text x="140" y="210" font-size="10" fill="#aaa">2026-11-03</text>
+          <text x="230" y="210" font-size="10" fill="#aaa">2026-11-05</text>
+          <text x="310" y="210" font-size="10" fill="#aaa">2026-11-09</text>
+          <text x="400" y="210" font-size="10" fill="#aaa">2026-11-13</text>
+          <text x="490" y="210" font-size="10" fill="#aaa">2026-11-17</text>
+          <text x="580" y="210" font-size="10" fill="#aaa">2026-11-21</text>
+          <text x="650" y="210" font-size="10" fill="#aaa">2026-11-23</text>
+        </svg>
+      </div>
+    </div>
+
+    <!-- ===== Funding Account Section ===== -->
+    <div class="funding-section">
+      <div class="funding-header">
+        <span class="funding-badge">Funding Account</span>
+      </div>
+      <div class="funding-grid">
+        <div class="funding-tile">
+          <div class="stat-label">
+            Notional Value
+          </div>
+          <div class="stat-value">0.00 <span class="stat-change">0.00% &#12336;</span></div>
+        </div>
+        <div class="funding-tile">
+          <div class="stat-label">
+            Deposits
+            <span class="tip"><span class="tip-icon">?</span><span class="tip-text">Funding Account deposits only. Transfers from Trading Account are excluded.</span></span>
+          </div>
+          <div class="stat-value">0.00 <span class="stat-change">0.00% &#12336;</span></div>
+        </div>
+        <div class="funding-tile">
+          <div class="stat-label">
+            Withdraw
+            <span class="tip"><span class="tip-icon">?</span><span class="tip-text">Funding Account withdrawals only. Transfers to Trading Account are excluded.</span></span>
+          </div>
+          <div class="stat-value">0.00 <span class="stat-change">0.00% &#12336;</span></div>
+        </div>
+        <div class="funding-tile">
+          <div class="stat-label">
+            Net Funding
+            <span class="tip"><span class="tip-icon">?</span><span class="tip-text">Net value of Funding Account Deposits minus Withdrawals</span></span>
+          </div>
+          <div class="stat-value">0.00 <span class="stat-change">0.00% &#12336;</span></div>
+        </div>
+        <div class="funding-tile">
+          <div class="stat-label">Opened Account</div>
+          <div class="stat-value">0 <span class="stat-change">0.00% &#12336;</span></div>
+        </div>
+        <div class="funding-tile">
+          <div class="stat-label">WFTD Clients</div>
+          <div class="stat-value">0 <span class="stat-change">0.00% &#12336;</span></div>
+        </div>
+      </div>
+    </div>
+
+  </div>
+
+</div>
+
+</body>
+</html>
