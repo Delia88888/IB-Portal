@@ -105,6 +105,9 @@
   .ic-wallet-deposit { background: #e0f7fa; color: #00bcd4; }
   .ic-wallet-withdraw { background: #fbe9e7; color: #ff5722; }
   .ic-wallet-netfunding { background: #e8eaf6; color: #5c6bc0; }
+  .ic-transfer-out { background: #fff3e0; color: #ef6c00; }
+  .ic-transfer-in { background: #e8f5e9; color: #2e7d32; }
+  .ic-net-transfer { background: #e0f2f1; color: #00897b; }
 
   /* Most Traded */
   .traded-card { }
@@ -267,21 +270,36 @@
           <div class="metric-icon ic-wallet-deposit">
             <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="4" width="20" height="16" rx="2"/><path d="M2 10h20"/><path d="M12 14v4"/><path d="M9 17l3 3 3-3"/></svg>
           </div>
-          <div class="metric-label">Deposits <span class="metric-tip"><span class="tip-icon">?</span><span class="tip-text">Funding Account deposits only. Transfers from Trading Account are excluded.</span></span></div>
+          <div class="metric-label">Deposits</div>
           <div class="metric-value">0.00 <span class="unit">USD</span></div>
         </div>
         <div class="metric-tile">
           <div class="metric-icon ic-wallet-withdraw">
             <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="4" width="20" height="16" rx="2"/><path d="M2 10h20"/><path d="M12 18v-4"/><path d="M9 11l3-3 3 3"/></svg>
           </div>
-          <div class="metric-label">Withdraw <span class="metric-tip"><span class="tip-icon">?</span><span class="tip-text">Funding Account withdrawals only. Transfers to Trading Account are excluded.</span></span></div>
+          <div class="metric-label">Withdraw</div>
           <div class="metric-value">0.00 <span class="unit">USD</span></div>
         </div>
         <div class="metric-tile">
           <div class="metric-icon ic-wallet-netfunding">
             <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="4" width="20" height="16" rx="2"/><path d="M2 10h20"/><path d="M8 15h8"/><path d="M12 12v6"/></svg>
           </div>
-          <div class="metric-label">Net Funding <span class="metric-tip"><span class="tip-icon">?</span><span class="tip-text">Net value of Funding Account Deposits minus Withdrawals</span></span></div>
+          <div class="metric-label">Net Funding</div>
+          <div class="metric-value">0.00 <span class="unit">USD</span></div>
+        </div>
+        <div class="metric-tile">
+          <div class="metric-icon ic-transfer-out">&#8594;</div>
+          <div class="metric-label">Transfer to Trading</div>
+          <div class="metric-value">0.00 <span class="unit">USD</span></div>
+        </div>
+        <div class="metric-tile">
+          <div class="metric-icon ic-transfer-in">&#8592;</div>
+          <div class="metric-label">Transfer from Trading</div>
+          <div class="metric-value">0.00 <span class="unit">USD</span></div>
+        </div>
+        <div class="metric-tile">
+          <div class="metric-icon ic-net-transfer">&#8646;</div>
+          <div class="metric-label">Net TransferIn</div>
           <div class="metric-value">0.00 <span class="unit">USD</span></div>
         </div>
         <div class="metric-tile">
