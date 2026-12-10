@@ -177,12 +177,12 @@
 
   <!-- Report Tabs -->
   <div class="report-tabs">
-    <button class="report-tab active" onclick="switchTab('overview')">Overview</button>
+    <button class="report-tab active" onclick="switchTab('performance')">Performance</button>
     <button class="report-tab" onclick="switchTab('accounts')">Funding Accounts</button>
   </div>
 
   <!-- ==================== Overview Tab ==================== -->
-  <div class="tab-content active" id="tab-overview">
+  <div class="tab-content active" id="tab-performance">
     <div class="filter-bar">
       <select class="filter-select">
         <option>Today</option>
@@ -531,7 +531,7 @@
 </div>
 
 <script>
-var tabs = ['overview', 'accounts'];
+var tabs = ['performance', 'accounts'];
 
 function switchTab(tab) {
   document.querySelectorAll('.report-tab').forEach(function(t) { t.classList.remove('active'); });
