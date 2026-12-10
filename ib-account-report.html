@@ -17,8 +17,29 @@
   .nav-links a.active { color: #333; border-bottom-color: #e74c3c; }
   .nav-right { display: flex; align-items: center; gap: 16px; font-size: 14px; color: #555; }
   .nav-right .account-badge { background: #f0f0f0; padding: 4px 12px; border-radius: 16px; font-size: 13px; }
+  .account-switcher { position: relative; display: inline-block; }
+  .account-switcher-btn { display: flex; align-items: center; gap: 6px; padding: 6px 14px; border: 1px solid #ddd; border-radius: 8px; background: #fff; font-size: 13px; font-weight: 600; color: #333; cursor: pointer; }
+  .account-switcher-btn .arrow { font-size: 10px; color: #999; margin-left: 4px; }
+  .account-dropdown { display: none; position: absolute; top: calc(100% + 6px); right: 0; background: #fff; border: 1px solid #eee; border-radius: 10px; box-shadow: 0 4px 16px rgba(0,0,0,.12); min-width: 220px; z-index: 30; overflow: hidden; }
+  .account-dropdown.show { display: block; }
+  .account-option { display: flex; align-items: center; gap: 10px; padding: 12px 16px; cursor: pointer; font-size: 13px; color: #333; transition: background .1s; }
+  .account-option:hover { background: #f8f8f8; }
+  .account-option.selected { background: #fff5f0; color: #e74c3c; font-weight: 600; }
+  .acct-dot { width: 8px; height: 8px; border-radius: 50%; display: inline-block; }
+  .acct-dot.rebate { background: #e74c3c; }
+  .acct-dot.funding { background: #2775ca; }
   .nav-icons { display: flex; align-items: center; gap: 14px; margin-left: 16px; }
   .nav-icons span { font-size: 18px; color: #666; cursor: pointer; }
+  .nav-more-wrap { position: relative; display: inline-flex; align-items: center; }
+  .nav-more { font-size: 18px; color: #666; cursor: pointer; letter-spacing: 2px; padding: 16px 0; }
+  .nav-more-dropdown { display: none; position: absolute; top: calc(100% + 2px); right: 0; background: #fff; border: 1px solid #eee; border-radius: 10px; box-shadow: 0 4px 16px rgba(0,0,0,.12); min-width: 180px; z-index: 30; overflow: hidden; }
+  .nav-more-dropdown.show { display: block; }
+  .nav-more-dropdown a { display: block; padding: 12px 16px; text-decoration: none; color: #555; font-size: 14px; font-weight: 500; transition: background .1s; }
+  .nav-more-dropdown a:hover { background: #f8f8f8; }
+  .nav-more-dropdown a.active { color: #333; font-weight: 600; }
+  .account-badge .arrow { font-size: 10px; color: #999; margin-left: 2px; }
+  .nav-avatar { width: 28px; height: 28px; border-radius: 50%; background: #e0e0e0; display: inline-flex; align-items: center; justify-content: center; font-size: 14px; color: #888; cursor: pointer; }
+  .chat-btn { position: fixed; bottom: 24px; right: 24px; width: 48px; height: 48px; border-radius: 50%; background: #e74c3c; color: #fff; display: flex; align-items: center; justify-content: center; font-size: 22px; cursor: pointer; box-shadow: 0 2px 10px rgba(0,0,0,.2); z-index: 60; }
 
   /* Page */
   .page { max-width: 1280px; margin: 0 auto; padding: 24px; }
@@ -117,19 +138,26 @@
     <a href="#">Multi-Level IB</a>
     <a href="ib-account-report.html" class="active">Account Report</a>
     <a href="ib-client-report.html">Client Report</a>
+    <a href="ib-funding-report.html">Funding Report</a>
     <a href="#">Funds</a>
-    <a href="#">IB Profile</a>
-    <a href="#">Referral Links</a>
-    <a href="#">Campaign Links</a>
-    <a href="#">Promotions</a>
+    <div class="nav-more-wrap">
+      <span class="nav-more" onclick="document.getElementById('navMoreDropdown').classList.toggle('show')">&#8943;</span>
+      <div class="nav-more-dropdown" id="navMoreDropdown">
+        <a href="#">IB Profile</a>
+        <a href="#">Referral Links</a>
+        <a href="#">Campaign Links</a>
+        <a href="#">Promotions</a>
+      </div>
+    </div>
   </div>
   <div class="nav-right">
     <span>Rebate Account</span>
-    <span class="account-badge">&#127482;&#127480; 9730895</span>
+    <span class="account-badge">&#127482;&#127480; 9730895 <span class="arrow">&#9660;</span></span>
     <div class="nav-icons">
       <span>&#9993;</span>
       <span>&#128276;</span>
       <span>&#127760;</span>
+      <span class="nav-avatar">&#128100;</span>
     </div>
   </div>
 </nav>
@@ -539,8 +567,18 @@ document.addEventListener('click', function(e) {
       p.classList.remove('show');
     });
   }
+  if (!e.target.closest('.account-switcher')) {
+    var dd = document.getElementById('accountDropdown');
+    if (dd) dd.classList.remove('show');
+  }
+  if (!e.target.closest('.nav-more-wrap')) {
+    var nm = document.getElementById('navMoreDropdown');
+    if (nm) nm.classList.remove('show');
+  }
 });
 </script>
+
+<div class="chat-btn" title="Chat">&#128172;</div>
 
 </body>
 </html>
