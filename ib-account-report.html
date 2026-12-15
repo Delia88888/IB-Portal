@@ -168,7 +168,6 @@
   <!-- Report Tabs -->
   <div class="report-tabs">
     <button class="report-tab active" onclick="switchTab('accounts')">Trading Accounts</button>
-    <button class="report-tab" onclick="switchTab('funding')">Funding Accounts</button>
     <button class="report-tab" onclick="switchTab('unfunded')">Unfunded Accounts</button>
     <button class="report-tab" onclick="switchTab('opened')">Opened Accounts</button>
     <button class="report-tab" onclick="switchTab('pending')">Pending Accounts <span class="info-trigger" onclick="event.stopPropagation(); this.querySelector('.info-popup').classList.toggle('show')" title="Info">&#9432;<span class="info-popup">Pending accounts are accounts that have been submitted but are still awaiting approval or verification.</span></span></button>
@@ -271,59 +270,6 @@
     </div>
   </div>
 
-  <!-- ==================== Funding Accounts Tab ==================== -->
-  <div class="tab-content" id="tab-funding">
-    <div class="filter-bar">
-      <div class="search-box">
-        <span class="search-icon">&#128269;</span>
-        <input type="text" placeholder="Please enter Name, Email, User ID">
-      </div>
-      <div class="date-range">
-        <input type="text" class="date-input" placeholder="Start Date" style="width: 110px;">
-        <span class="date-sep">&mdash;</span>
-        <input type="text" class="date-input" placeholder="End Date" style="width: 110px;">
-      </div>
-      <span style="font-size: 16px; color: #bbb; cursor: pointer;">&#128197;</span>
-      <button class="btn-update">Update</button>
-      <span class="download-icon" title="Download">&#11015;</span>
-    </div>
-
-    <div class="card" style="padding: 0;">
-      <table class="data-table">
-        <thead>
-          <tr>
-            <th>Date <span class="sort-icon">&#8645;</span></th>
-            <th>User ID</th>
-            <th>Account Owner</th>
-            <th>Email</th>
-            <th>Campaign Source</th>
-            <th>ID</th>
-            <th>POA</th>
-            <th>Account Journey</th>
-            <th>Last Deposit Date</th>
-            <th>Last Deposit Amount</th>
-            <th>Balance</th>
-          </tr>
-        </thead>
-        <tbody>
-          <tr>
-            <td>2026-12-06</td>
-            <td>100567</td>
-            <td>Jane Doe</td>
-            <td>jane.doe@email.com</td>
-            <td>Google Ads</td>
-            <td style="color: #27ae60;">&#10004;</td>
-            <td style="color: #27ae60;">&#10004;</td>
-            <td>Funded</td>
-            <td>2026-12-05</td>
-            <td>$500</td>
-            <td><span class="balance-detail" onclick="openBalanceModal()">Detail</span></td>
-          </tr>
-        </tbody>
-      </table>
-    </div>
-  </div>
-
   <!-- ==================== Unfunded Accounts Tab ==================== -->
   <div class="tab-content" id="tab-unfunded">
     <div class="filter-bar">
@@ -357,16 +303,6 @@
             <td style="color: #27ae60;">&#10004;</td>
             <td style="color: #27ae60;">&#10004;</td>
             <td>$0.00</td>
-          </tr>
-          <tr>
-            <td>2026-12-06</td>
-            <td>100567</td>
-            <td>Funding Account</td>
-            <td>Jane Doe</td>
-            <td>jane.doe@email.com</td>
-            <td style="color: #27ae60;">&#10004;</td>
-            <td style="color: #e74c3c;">&#10008;</td>
-            <td><span class="balance-detail" onclick="openBalanceModal()">Detail</span></td>
           </tr>
         </tbody>
       </table>
@@ -428,20 +364,6 @@
             <td>USD</td>
             <td>$1,500</td>
           </tr>
-          <tr>
-            <td>2026-12-06</td>
-            <td>100567</td>
-            <td>Funding Account</td>
-            <td>Jane Doe</td>
-            <td>jane.doe@email.com</td>
-            <td>Referral</td>
-            <td style="color: #27ae60;">&#10004;</td>
-            <td style="color: #e74c3c;">&#10008;</td>
-            <td>—</td>
-            <td>—</td>
-            <td>Multi</td>
-            <td><span class="balance-detail" onclick="openBalanceModal()">Detail</span></td>
-          </tr>
         </tbody>
       </table>
     </div>
@@ -485,51 +407,6 @@
     </div>
   </div>
 
-  <!-- Balance Detail Modal -->
-  <div class="modal-overlay" id="balanceModal">
-    <div class="modal">
-      <div class="modal-header">
-        <h3>Balance Detail</h3>
-        <button class="modal-close" onclick="closeBalanceModal()">&times;</button>
-      </div>
-      <div class="modal-body">
-        <table class="balance-table">
-          <thead>
-            <tr>
-              <th>Currency</th>
-              <th>Balance</th>
-            </tr>
-          </thead>
-          <tbody>
-            <tr>
-              <td><span class="currency-icon" style="background:#26a17b;">&#8364;</span>USDT</td>
-              <td>1,250</td>
-            </tr>
-            <tr>
-              <td><span class="currency-icon" style="background:#2775ca;">&#36;</span>USDC</td>
-              <td>830.5</td>
-            </tr>
-            <tr>
-              <td><span class="currency-icon" style="background:#f7931a;">&#8383;</span>BTC</td>
-              <td>0.0352</td>
-            </tr>
-            <tr>
-              <td><span class="currency-icon" style="background:#627eea;">&#9830;</span>ETH</td>
-              <td>1.48</td>
-            </tr>
-            <tr>
-              <td><span class="currency-icon" style="background:#4caf50;">&#36;</span>USD</td>
-              <td>5,620.00</td>
-            </tr>
-            <tr>
-              <td><span class="currency-icon" style="background:#1a237e;">&#163;</span>GBP</td>
-              <td>2,100.00</td>
-            </tr>
-          </tbody>
-        </table>
-      </div>
-    </div>
-  </div>
 
   <!-- Risk Warning -->
   <div class="risk-warning">
@@ -538,7 +415,7 @@
 </div>
 
 <script>
-var tabs = ['accounts', 'funding', 'unfunded', 'opened', 'pending'];
+var tabs = ['accounts', 'unfunded', 'opened', 'pending'];
 
 function switchTab(tab) {
   document.querySelectorAll('.report-tab').forEach(function(t) { t.classList.remove('active'); });
@@ -550,16 +427,6 @@ function switchTab(tab) {
     document.getElementById('tab-' + tab).classList.add('active');
   }
 }
-
-function openBalanceModal() {
-  document.getElementById('balanceModal').classList.add('show');
-}
-function closeBalanceModal() {
-  document.getElementById('balanceModal').classList.remove('show');
-}
-document.getElementById('balanceModal').addEventListener('click', function(e) {
-  if (e.target === this) closeBalanceModal();
-});
 
 document.addEventListener('click', function(e) {
   if (!e.target.closest('.info-trigger')) {

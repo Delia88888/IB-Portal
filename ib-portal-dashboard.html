@@ -39,7 +39,6 @@
   .account-option.selected { background: #fff5f0; color: #e74c3c; font-weight: 600; }
   .account-option .acct-dot { width: 8px; height: 8px; border-radius: 50%; }
   .account-option .acct-dot.rebate { background: #e74c3c; }
-  .account-option .acct-dot.funding { background: #2775ca; }
 
   /* Page */
   .page { max-width: 1280px; margin: 0 auto; padding: 24px; }
@@ -103,13 +102,6 @@
   .metric-tip .tip-text::after { content: ''; position: absolute; top: 100%; left: 50%; transform: translateX(-50%); border: 5px solid transparent; border-top-color: #333; }
   .metric-tip:hover .tip-text { visibility: visible; opacity: 1; }
 
-  /* Tabs */
-  .perf-tabs { display: flex; gap: 0; margin-bottom: 20px; border-bottom: 2px solid #eee; }
-  .perf-tab { padding: 10px 24px; font-size: 14px; font-weight: 600; color: #999; cursor: pointer; border-bottom: 2px solid transparent; margin-bottom: -2px; transition: color .15s, border-color .15s; }
-  .perf-tab:hover { color: #666; }
-  .perf-tab.active { color: #e74c3c; border-bottom-color: #e74c3c; }
-  .tab-panel { display: none; }
-  .tab-panel.active { display: grid; }
 
   /* Chart placeholder */
   .chart-area { background: #fafafa; border-radius: 10px; padding: 20px; display: flex; flex-direction: column; }
@@ -125,12 +117,6 @@
   .ic-account { background: #f3e5f5; color: #9c27b0; }
   .ic-newclient { background: #ffebee; color: #f44336; }
   .ic-ftd { background: #e8eaf6; color: #3f51b5; }
-  .ic-wallet-deposit { background: #e0f7fa; color: #00bcd4; }
-  .ic-wallet-withdraw { background: #fbe9e7; color: #ff5722; }
-  .ic-wallet-netfunding { background: #e8eaf6; color: #5c6bc0; }
-  .ic-transfer-out { background: #fff3e0; color: #ef6c00; }
-  .ic-transfer-in { background: #e8f5e9; color: #2e7d32; }
-  .ic-net-transfer { background: #e0f2f1; color: #00897b; }
 
   /* Most Traded */
   .traded-card { }
@@ -243,15 +229,8 @@
       </div>
     </div>
 
-    <!-- Tabs -->
-    <div class="perf-tabs">
-      <div class="perf-tab active" onclick="switchTab('trading')">Trading Account</div>
-      <div class="perf-tab" onclick="switchTab('funding')">Funding Account</div>
-    </div>
-
     <div class="perf-body">
-      <!-- Trading Account Tab -->
-      <div id="tab-trading" class="tab-panel metrics-grid active">
+      <div class="metrics-grid">
         <div class="metric-tile active">
           <div class="metric-icon ic-rebate">&#36;</div>
           <div class="metric-label">Rebate</div>
@@ -269,12 +248,12 @@
         </div>
         <div class="metric-tile">
           <div class="metric-icon ic-deposit">&#36;</div>
-          <div class="metric-label">Deposits <span class="metric-tip"><span class="tip-icon">?</span><span class="tip-text">Includes client deposits and transfers from Funding Account to Trading Account</span></span></div>
+          <div class="metric-label">Deposits <span class="metric-tip"><span class="tip-icon">?</span><span class="tip-text">Total client deposits</span></span></div>
           <div class="metric-value">0.00 <span class="unit">USD</span></div>
         </div>
         <div class="metric-tile">
           <div class="metric-icon ic-withdraw">&#36;</div>
-          <div class="metric-label">Withdraw <span class="metric-tip"><span class="tip-icon">?</span><span class="tip-text">Includes client withdrawals and transfers from Trading Account to Funding Account</span></span></div>
+          <div class="metric-label">Withdraw <span class="metric-tip"><span class="tip-icon">?</span><span class="tip-text">Total client withdrawals</span></span></div>
           <div class="metric-value">0.00 <span class="unit">USD</span></div>
         </div>
         <div class="metric-tile">
@@ -290,56 +269,6 @@
         <div class="metric-tile">
           <div class="metric-icon ic-ftd">&#128176;</div>
           <div class="metric-label">FTD Clients</div>
-          <div class="metric-value">0</div>
-        </div>
-      </div>
-
-      <!-- Wallet Tab -->
-      <div id="tab-funding" class="tab-panel metrics-grid">
-        <div class="metric-tile">
-          <div class="metric-icon ic-wallet-deposit">
-            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="4" width="20" height="16" rx="2"/><path d="M2 10h20"/><path d="M12 14v4"/><path d="M9 17l3 3 3-3"/></svg>
-          </div>
-          <div class="metric-label">Deposits</div>
-          <div class="metric-value">0.00 <span class="unit">USD</span></div>
-        </div>
-        <div class="metric-tile">
-          <div class="metric-icon ic-wallet-withdraw">
-            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="4" width="20" height="16" rx="2"/><path d="M2 10h20"/><path d="M12 18v-4"/><path d="M9 11l3-3 3 3"/></svg>
-          </div>
-          <div class="metric-label">Withdraw</div>
-          <div class="metric-value">0.00 <span class="unit">USD</span></div>
-        </div>
-        <div class="metric-tile">
-          <div class="metric-icon ic-wallet-netfunding">
-            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="4" width="20" height="16" rx="2"/><path d="M2 10h20"/><path d="M8 15h8"/><path d="M12 12v6"/></svg>
-          </div>
-          <div class="metric-label">Net Funding</div>
-          <div class="metric-value">0.00 <span class="unit">USD</span></div>
-        </div>
-        <div class="metric-tile">
-          <div class="metric-icon ic-transfer-out">&#8594;</div>
-          <div class="metric-label">Transfer to Trading</div>
-          <div class="metric-value">0.00 <span class="unit">USD</span></div>
-        </div>
-        <div class="metric-tile">
-          <div class="metric-icon ic-transfer-in">&#8592;</div>
-          <div class="metric-label">Transfer from Trading</div>
-          <div class="metric-value">0.00 <span class="unit">USD</span></div>
-        </div>
-        <div class="metric-tile">
-          <div class="metric-icon ic-net-transfer">&#8646;</div>
-          <div class="metric-label">Net TransferIn</div>
-          <div class="metric-value">0.00 <span class="unit">USD</span></div>
-        </div>
-        <div class="metric-tile">
-          <div class="metric-icon ic-account">&#128100;</div>
-          <div class="metric-label">Opened Account</div>
-          <div class="metric-value">0</div>
-        </div>
-        <div class="metric-tile">
-          <div class="metric-icon ic-ftd">&#128176;</div>
-          <div class="metric-label">WFTD Clients</div>
           <div class="metric-value">0</div>
         </div>
       </div>
@@ -400,13 +329,6 @@
 </div>
 
 <script>
-function switchTab(tab) {
-  document.querySelectorAll('.perf-tab').forEach(function(el) { el.classList.remove('active'); });
-  document.querySelectorAll('.tab-panel').forEach(function(el) { el.classList.remove('active'); });
-  document.getElementById('tab-' + tab).classList.add('active');
-  document.querySelector('[onclick="switchTab(\'' + tab + '\')"]').classList.add('active');
-}
-
 function toggleAccountDropdown() {
   document.getElementById('accountDropdown').classList.toggle('show');
 }
@@ -419,13 +341,6 @@ function selectAccount(type) {
   if (type === 'rebate') {
     btn.innerHTML = '<span class="acct-dot rebate"></span>Rebate Account 9730895<span class="arrow">&#9660;</span>';
     options[0].classList.add('selected');
-    switchTab('trading');
-    document.querySelector('.perf-tabs').style.display = '';
-  } else {
-    btn.innerHTML = '<span class="acct-dot funding"></span>Funding Account<span class="arrow">&#9660;</span>';
-    options[1].classList.add('selected');
-    switchTab('funding');
-    document.querySelector('.perf-tabs').style.display = 'none';
   }
   document.getElementById('accountDropdown').classList.remove('show');
 }
