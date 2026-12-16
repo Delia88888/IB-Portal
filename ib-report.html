@@ -64,6 +64,9 @@
 
   .card { background: #fff; border-radius: 12px; padding: 24px; box-shadow: 0 1px 4px rgba(0,0,0,.06); }
 
+  /* Desc banner */
+  .desc-banner { background: #fafafa; border: 1px solid #f0f0f0; border-radius: 8px; padding: 12px 16px; font-size: 13px; color: #888; margin-bottom: 16px; line-height: 1.5; }
+
   /* ===== Funds Report ===== */
   .funds-summary { margin-bottom: 24px; }
   .funds-summary-title { font-size: 15px; font-weight: 600; color: #333; margin-bottom: 12px; }
@@ -178,7 +181,7 @@
   <!-- Report Tabs -->
   <div class="report-tabs">
     <button class="report-tab active" onclick="switchTab('rebate')">Rebate Report</button>
-    <button class="report-tab" onclick="switchTab('funds')">Funds Report <span class="info-trigger" onclick="event.stopPropagation(); this.querySelector('.info-popup').classList.toggle('show')" title="Info">&#9432;<span class="info-popup">The Funds Report only displays deposit and withdrawal data from Trading Accounts. Transactions related to Funding Accounts (e.g. crypto deposits/withdrawals via Wallet) are not included in this report.</span></span></button>
+    <button class="report-tab" onclick="switchTab('funds')">Trading Funds Report <span class="info-trigger" onclick="event.stopPropagation(); this.querySelector('.info-popup').classList.toggle('show')" title="Info">&#9432;<span class="info-popup">The Trading Funds Report only displays deposit and withdrawal data from Trading Accounts. Transactions related to Funding Accounts (e.g. crypto deposits/withdrawals via Wallet) are not included in this report.</span></span></button>
   </div>
 
   <!-- ==================== Rebate Report Tab ==================== -->
@@ -308,8 +311,9 @@
     </div>
   </div>
 
-  <!-- ==================== Funds Report Tab ==================== -->
+  <!-- ==================== Trading Funds Report Tab ==================== -->
   <div class="tab-content" id="tab-funds">
+    <div class="desc-banner">This report shows the fund data of trading accounts.</div>
 
     <!-- Filters -->
     <div class="card funds-summary">
