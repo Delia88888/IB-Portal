@@ -156,6 +156,24 @@
   .instrument-detail { display: flex; justify-content: space-between; font-size: 12px; color: #aaa; }
   .instrument-cell.full-width { grid-column: 1; }
 
+  /* Currency summary table */
+  .currency-summary { width: 100%; border-collapse: collapse; font-size: 13px; }
+  .currency-summary th { text-align: left; padding: 10px 14px; color: #888; font-weight: 600; border-bottom: 1px solid #eee; }
+  .currency-summary td { padding: 10px 14px; border-bottom: 1px solid #f5f5f5; }
+  .currency-summary tr:last-child td { border-bottom: none; }
+  .expand-toggle { display: flex; align-items: center; justify-content: center; padding: 10px; font-size: 13px; color: #2775ca; cursor: pointer; gap: 4px; border-top: 1px solid #f0f0f0; }
+  .expand-toggle:hover { background: #fafafa; }
+  .hidden-rows { display: none; }
+  .hidden-rows.show { display: table-row-group; }
+  .nf-detail-link { color: #2775ca; cursor: pointer; font-weight: 600; text-decoration: none; }
+  .nf-detail-link:hover { text-decoration: underline; }
+  .nf-breakdown { display: none; background: #fafafa; }
+  .nf-breakdown.show { display: table-row; }
+  .nf-breakdown td { padding: 0; }
+  .nf-inner-table { width: 100%; border-collapse: collapse; font-size: 12px; background: #f9f9f9; }
+  .nf-inner-table th { padding: 8px 14px; color: #999; font-weight: 600; font-size: 12px; border-bottom: 1px solid #eee; text-align: left; }
+  .nf-inner-table td { padding: 8px 14px; border-bottom: 1px solid #f0f0f0; }
+
   /* Risk warning */
   .risk-warning { position: fixed; bottom: 0; left: 0; right: 0; padding: 12px 24px; font-size: 11px; color: #aaa; line-height: 1.6; border-top: 1px solid #eee; background: #fff; z-index: 50; }
   .page { padding-bottom: 80px; }
@@ -458,34 +476,114 @@
         <button class="btn-update">Update</button>
       </div>
 
-      <!-- Summary cards -->
-      <div class="funds-detail-row" style="grid-template-columns: repeat(3, 1fr);">
-        <div class="funds-detail-cell">
-          <div class="funds-detail-label">Deposits</div>
-          <div class="funds-detail-value">0.00 <span class="unit">USD</span></div>
-        </div>
-        <div class="funds-detail-cell" style="border-right: 1px solid #f0f0f0;">
-          <div class="funds-detail-label">Withdraw</div>
-          <div class="funds-detail-value">0.00 <span class="unit">USD</span></div>
-        </div>
-        <div class="funds-detail-cell">
-          <div class="funds-detail-label">Net Funding</div>
-          <div class="funds-detail-value">0.00 <span class="unit">USD</span></div>
-        </div>
-      </div>
-      <div class="funds-detail-row" style="grid-template-columns: repeat(3, 1fr); border-top: none;">
-        <div class="funds-detail-cell">
-          <div class="funds-detail-label">Transfer to Trading</div>
-          <div class="funds-detail-value">0.00 <span class="unit">USD</span></div>
-        </div>
-        <div class="funds-detail-cell" style="border-right: 1px solid #f0f0f0;">
-          <div class="funds-detail-label">Transfer from Trading</div>
-          <div class="funds-detail-value">0.00 <span class="unit">USD</span></div>
-        </div>
-        <div class="funds-detail-cell">
-          <div class="funds-detail-label">Net TransferIn</div>
-          <div class="funds-detail-value">0.00 <span class="unit">USD</span></div>
-        </div>
+      <!-- Currency summary table -->
+      <table class="currency-summary">
+        <thead>
+          <tr>
+            <th>Currency</th>
+            <th>Deposits</th>
+            <th>Withdraw</th>
+            <th>Net Funding</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><strong>USD</strong></td>
+            <td>2,800</td>
+            <td>500</td>
+            <td>2,300</td>
+          </tr>
+          <tr>
+            <td><strong>EUR</strong></td>
+            <td>1,200</td>
+            <td>300</td>
+            <td>900</td>
+          </tr>
+          <tr>
+            <td><strong>USDT</strong></td>
+            <td>5,200</td>
+            <td>1,300</td>
+            <td>3,900</td>
+          </tr>
+        </tbody>
+        <tbody class="hidden-rows" id="fundingMoreCurrencies">
+          <tr>
+            <td><strong>USDC</strong></td>
+            <td>3,000</td>
+            <td>500</td>
+            <td>2,500</td>
+          </tr>
+          <tr>
+            <td><strong>BTC</strong></td>
+            <td>0.12</td>
+            <td>0.03</td>
+            <td>0.09</td>
+          </tr>
+          <tr>
+            <td><strong>ETH</strong></td>
+            <td>3.2</td>
+            <td>0.8</td>
+            <td>2.4</td>
+          </tr>
+          <tr>
+            <td><strong>GBP</strong></td>
+            <td>0</td>
+            <td>0</td>
+            <td>0</td>
+          </tr>
+          <tr>
+            <td><strong>AUD</strong></td>
+            <td>0</td>
+            <td>0</td>
+            <td>0</td>
+          </tr>
+          <tr>
+            <td><strong>XRP</strong></td>
+            <td>0</td>
+            <td>0</td>
+            <td>0</td>
+          </tr>
+          <tr>
+            <td><strong>SOL</strong></td>
+            <td>0</td>
+            <td>0</td>
+            <td>0</td>
+          </tr>
+          <tr>
+            <td><strong>DOGE</strong></td>
+            <td>0</td>
+            <td>0</td>
+            <td>0</td>
+          </tr>
+          <tr>
+            <td><strong>ADA</strong></td>
+            <td>0</td>
+            <td>0</td>
+            <td>0</td>
+          </tr>
+          <tr>
+            <td><strong>DOT</strong></td>
+            <td>0</td>
+            <td>0</td>
+            <td>0</td>
+          </tr>
+          <tr>
+            <td><strong>MATIC</strong></td>
+            <td>0</td>
+            <td>0</td>
+            <td>0</td>
+          </tr>
+          <tr>
+            <td><strong>BNB</strong></td>
+            <td>0</td>
+            <td>0</td>
+            <td>0</td>
+          </tr>
+        </tbody>
+      </table>
+      <div class="expand-toggle" onclick="toggleFundingCurrencies()">
+        <span id="fundingExpandText">Show more currencies</span>
+        <span id="fundingExpandArrow">&#9660;</span>
       </div>
     </div>
 
@@ -529,12 +627,7 @@
             <th>First Deposit Date</th>
             <th>Last Deposit Date</th>
             <th>Last Deposit Amount</th>
-            <th>Deposits</th>
-            <th>Withdraw</th>
             <th>Net Funding</th>
-            <th>Transfer to Trading</th>
-            <th>Transfer from Trading</th>
-            <th>Net TransferIn</th>
             <th>Balance</th>
             <th>ID</th>
             <th>POA</th>
@@ -549,16 +642,23 @@
             <td style="color: #27ae60;">Yes</td>
             <td>2026-12-04</td>
             <td>2026-12-05</td>
-            <td>500 USD</td>
-            <td>1,200 USD</td>
-            <td>300 USD</td>
-            <td>900 USD</td>
-            <td>600 USD</td>
-            <td>150 USD</td>
-            <td>450 USD</td>
+            <td>500 USDT</td>
+            <td><span class="nf-detail-link" onclick="toggleNfBreakdown('nf1')">Detail</span></td>
             <td><span class="balance-detail">Detail</span></td>
             <td style="color: #27ae60;">&#10004;</td>
             <td style="color: #27ae60;">&#10004;</td>
+          </tr>
+          <tr class="nf-breakdown" id="nf1">
+            <td colspan="12" style="padding: 0;">
+              <table class="nf-inner-table">
+                <thead><tr><th>Currency</th><th>Deposits</th><th>Withdraw</th><th>Net Funding</th></tr></thead>
+                <tbody>
+                  <tr><td>USDT</td><td>1,200</td><td>300</td><td>900</td></tr>
+                  <tr><td>USD</td><td>800</td><td>100</td><td>700</td></tr>
+                  <tr><td>BTC</td><td>0.05</td><td>0.01</td><td>0.04</td></tr>
+                </tbody>
+              </table>
+            </td>
           </tr>
           <tr>
             <td>2026-12-04</td>
@@ -568,16 +668,22 @@
             <td style="color: #27ae60;">Yes</td>
             <td>2026-12-02</td>
             <td>2026-12-03</td>
-            <td>1,200 USD</td>
-            <td>3,500 USD</td>
-            <td>800 USD</td>
-            <td>2,700 USD</td>
-            <td>1,500 USD</td>
-            <td>400 USD</td>
-            <td>1,100 USD</td>
+            <td>0.05 BTC</td>
+            <td><span class="nf-detail-link" onclick="toggleNfBreakdown('nf2')">Detail</span></td>
             <td><span class="balance-detail">Detail</span></td>
             <td style="color: #27ae60;">&#10004;</td>
             <td style="color: #27ae60;">&#10004;</td>
+          </tr>
+          <tr class="nf-breakdown" id="nf2">
+            <td colspan="12" style="padding: 0;">
+              <table class="nf-inner-table">
+                <thead><tr><th>Currency</th><th>Deposits</th><th>Withdraw</th><th>Net Funding</th></tr></thead>
+                <tbody>
+                  <tr><td>BTC</td><td>0.12</td><td>0.03</td><td>0.09</td></tr>
+                  <tr><td>USDC</td><td>3,000</td><td>500</td><td>2,500</td></tr>
+                </tbody>
+              </table>
+            </td>
           </tr>
           <tr>
             <td>2026-12-03</td>
@@ -585,18 +691,23 @@
             <td>Mike Chen</td>
             <td>mike.chen@email.com</td>
             <td style="color: #27ae60;">Yes</td>
-            <td>—</td>
-            <td>—</td>
-            <td>—</td>
-            <td>0</td>
-            <td>0</td>
-            <td>0</td>
-            <td>0</td>
-            <td>0</td>
-            <td>0</td>
+            <td>2026-12-01</td>
+            <td>2026-12-02</td>
+            <td>1.5 ETH</td>
+            <td><span class="nf-detail-link" onclick="toggleNfBreakdown('nf3')">Detail</span></td>
             <td><span class="balance-detail">Detail</span></td>
             <td style="color: #27ae60;">&#10004;</td>
             <td style="color: #e74c3c;">&#10008;</td>
+          </tr>
+          <tr class="nf-breakdown" id="nf3">
+            <td colspan="12" style="padding: 0;">
+              <table class="nf-inner-table">
+                <thead><tr><th>Currency</th><th>Deposits</th><th>Withdraw</th><th>Net Funding</th></tr></thead>
+                <tbody>
+                  <tr><td>ETH</td><td>3.2</td><td>0.8</td><td>2.4</td></tr>
+                </tbody>
+              </table>
+            </td>
           </tr>
           <tr>
             <td>2026-12-02</td>
@@ -607,15 +718,20 @@
             <td>—</td>
             <td>—</td>
             <td>—</td>
-            <td>0</td>
-            <td>0</td>
-            <td>0</td>
-            <td>0</td>
-            <td>0</td>
-            <td>0</td>
+            <td><span class="nf-detail-link" onclick="toggleNfBreakdown('nf4')">Detail</span></td>
             <td><span class="balance-detail">Detail</span></td>
             <td style="color: #27ae60;">&#10004;</td>
             <td style="color: #27ae60;">&#10004;</td>
+          </tr>
+          <tr class="nf-breakdown" id="nf4">
+            <td colspan="12" style="padding: 0;">
+              <table class="nf-inner-table">
+                <thead><tr><th>Currency</th><th>Deposits</th><th>Withdraw</th><th>Net Funding</th></tr></thead>
+                <tbody>
+                  <tr><td>EUR</td><td>0</td><td>0</td><td>0</td></tr>
+                </tbody>
+              </table>
+            </td>
           </tr>
           <tr>
             <td>2026-12-01</td>
@@ -625,16 +741,22 @@
             <td style="color: #27ae60;">Yes</td>
             <td>2026-11-30</td>
             <td>2026-12-01</td>
-            <td>800 USD</td>
-            <td>2,000 USD</td>
-            <td>500 USD</td>
-            <td>1,500 USD</td>
-            <td>900 USD</td>
-            <td>200 USD</td>
-            <td>700 USD</td>
+            <td>500 USDT</td>
+            <td><span class="nf-detail-link" onclick="toggleNfBreakdown('nf5')">Detail</span></td>
             <td><span class="balance-detail">Detail</span></td>
             <td style="color: #27ae60;">&#10004;</td>
             <td style="color: #27ae60;">&#10004;</td>
+          </tr>
+          <tr class="nf-breakdown" id="nf5">
+            <td colspan="12" style="padding: 0;">
+              <table class="nf-inner-table">
+                <thead><tr><th>Currency</th><th>Deposits</th><th>Withdraw</th><th>Net Funding</th></tr></thead>
+                <tbody>
+                  <tr><td>USDT</td><td>2,000</td><td>500</td><td>1,500</td></tr>
+                  <tr><td>USD</td><td>800</td><td>200</td><td>600</td></tr>
+                </tbody>
+              </table>
+            </td>
           </tr>
         </tbody>
       </table>
@@ -677,6 +799,25 @@ document.addEventListener('click', function(e) {
     if (nm) nm.classList.remove('show');
   }
 });
+
+function toggleFundingCurrencies() {
+  var rows = document.getElementById('fundingMoreCurrencies');
+  var text = document.getElementById('fundingExpandText');
+  var arrow = document.getElementById('fundingExpandArrow');
+  rows.classList.toggle('show');
+  if (rows.classList.contains('show')) {
+    text.textContent = 'Show less';
+    arrow.innerHTML = '&#9650;';
+  } else {
+    text.textContent = 'Show more currencies';
+    arrow.innerHTML = '&#9660;';
+  }
+}
+
+function toggleNfBreakdown(id) {
+  var row = document.getElementById(id);
+  row.classList.toggle('show');
+}
 </script>
 
 <div class="chat-btn" title="Chat">&#128172;</div>
